@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Minds - Digital Signage Control</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0a0a12;
+            --bg-secondary: #12121e;
+            --bg-card: #181828;
+            --bg-hover: #1e1e32;
+            --border: #2a2a40;
+            --accent: #4f6ef7;
+            --accent-hover: #6380ff;
+            --accent-glow: rgba(79,110,247,0.15);
+            --green: #22c55e;
+            --green-bg: rgba(34,197,94,0.12);
+            --red: #ef4444;
+            --red-bg: rgba(239,68,68,0.12);
+            --orange: #f59e0b;
+            --orange-bg: rgba(245,158,11,0.12);
+            --purple: #a855f7;
+            --text: #e4e4eb;
+            --text-dim: #7a7a8e;
+            --text-faint: #4a4a5e;
+            --radius: 10px;
+            --radius-lg: 14px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+        #root { display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            min-width: 240px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-logo {
+            padding: 0 20px 24px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .sidebar-logo h1 {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .sidebar-logo h1 span { color: var(--accent); }
+        .sidebar-logo p { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+            color: var(--text-dim);
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all 0.15s;
+            border-left: 3px solid transparent;
+        }
+        .nav-item:hover { color: var(--text); background: var(--bg-hover); }
+        .nav-item.active {
+            color: var(--accent);
+            background: var(--accent-glow);
+            border-left-color: var(--accent);
+        }
+        .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+        }
+        .tv-count {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+        .tv-count strong { color: var(--green); }
+
+        /* Main content */
+        .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .topbar {
+            padding: 16px 28px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary);
+        }
+        .topbar h2 { font-size: 18px; font-weight: 600; }
+        .content { padding: 24px 28px; flex: 1; overflow-y: auto; }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .card-title { font-size: 14px; font-weight: 600; }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
+        .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+        .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+        .btn-danger { background: var(--red-bg); color: var(--red); }
+        .btn-danger:hover { background: var(--red); color: white; }
+        .btn-success { background: var(--green-bg); color: var(--green); }
+
+        /* Grid */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+        /* TV Card */
+        .tv-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .tv-card:hover { border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+        .tv-status {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .tv-status.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+        .tv-status.offline { background: var(--red); }
+        .tv-name { font-size: 15px; font-weight: 600; margin: 8px 0 4px; }
+        .tv-meta { font-size: 12px; color: var(--text-dim); }
+        .tv-playlist-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        /* Media Grid */
+        .media-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .media-item:hover { border-color: var(--accent); }
+        .media-thumb {
+            width: 100%; height: 100px;
+            object-fit: cover; display: block;
+            background: var(--bg-hover);
+        }
+        .media-thumb-placeholder {
+            width: 100%; height: 100px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--bg-hover);
+            font-size: 28px;
+        }
+        .media-info { padding: 8px 10px; }
+        .media-name { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .media-type {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        .type-image { background: var(--green-bg); color: var(--green); }
+        .type-video { background: rgba(79,110,247,0.12); color: var(--accent); }
+        .type-html { background: var(--orange-bg); color: var(--orange); }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .upload-zone:hover, .upload-zone.active {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+        .upload-zone input { display: none; }
+        .upload-icon { font-size: 40px; margin-bottom: 8px; }
+        .upload-text { font-size: 14px; font-weight: 500; }
+        .upload-sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+        /* Playlist Items */
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            cursor: grab;
+        }
+        .playlist-item:hover { border-color: var(--accent); }
+        .playlist-item .order { color: var(--text-faint); font-size: 12px; min-width: 20px; font-family: 'JetBrains Mono'; }
+        .playlist-item .name { flex: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .playlist-item .remove { cursor: pointer; color: var(--text-faint); font-size: 16px; padding: 2px 6px; border-radius: 4px; }
+        .playlist-item .remove:hover { color: var(--red); background: var(--red-bg); }
+        .playlist-item .move-btns { display: flex; flex-direction: column; gap: 1px; }
+        .playlist-item .move-btn {
+            cursor: pointer; color: var(--text-faint); font-size: 10px; padding: 0 4px;
+            background: none; border: none; font-family: inherit;
+        }
+        .playlist-item .move-btn:hover { color: var(--accent); }
+
+        /* Forms */
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-dim); margin-bottom: 5px; }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 9px 12px;
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+        }
+        .form-input:focus, .form-select:focus { border-color: var(--accent); }
+        .form-select option { background: var(--bg-card); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); z-index: 100;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 460px;
+            max-width: 90vw;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+        }
+        .modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+
+        /* Schedule */
+        .schedule-row {
+            display: flex; gap: 10px; align-items: center;
+            padding: 10px;
+            background: var(--bg-hover);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .day-btn {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-dim);
+            font-size: 11px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .day-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        /* Stats */
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            text-align: center;
+        }
+        .stat-value { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+        .stat-label { font-size: 12px; color: var(--text-dim); }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: 20px; right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            z-index: 200;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success { background: var(--green); color: white; }
+        .toast.error { background: var(--red); color: white; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center; padding: 40px;
+            color: var(--text-dim); font-size: 14px;
+        }
+        .empty-state .icon { font-size: 40px; margin-bottom: 12px; opacity: 0.5; }
+
+        /* Checkbox-like toggle */
+        .toggle {
+            width: 36px; height: 20px;
+            background: var(--border);
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .toggle.on { background: var(--accent); }
+        .toggle::after {
+            content: '';
+            width: 16px; height: 16px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px; left: 2px;
+            transition: transform 0.2s;
+        }
+        .toggle.on::after { transform: translateX(16px); }
+
+        @media (max-width: 1024px) {
+            .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+const API = window.location.origin;
+
+// ============================================
+// API HELPERS
+// ============================================
+async function api(path, options = {}) {
+    const res = await fetch(API + path, {
+        headers: { "Content-Type": "application/json", ...options.headers },
+        ...options,
+    });
+    return res.json();
+}
+
+// ============================================
+// TOAST COMPONENT
+// ============================================
+function Toast({ message, type, onClose }) {
+    useEffect(() => {
+        const t = setTimeout(onClose, 3000);
+        return () => clearTimeout(t);
+    }, []);
+    return <div className={`toast ${type}`}>{message}</div>;
+}
+
+// ============================================
+// MODAL COMPONENT
+// ============================================
+function Modal({ children, onClose }) {
+    return (
+        <div className="modal-overlay" onClick={onClose}>
+            <div className="modal" onClick={e => e.stopPropagation()}>
+                {children}
+            </div>
+        </div>
+    );
+}
+
+// ============================================
+// MAIN APP
+// ============================================
+function App() {
+    const [page, setPage] = useState("dashboard");
+    const [tvs, setTvs] = useState([]);
+    const [playlists, setPlaylists] = useState([]);
+    const [media, setMedia] = useState([]);
+    const [schedules, setSchedules] = useState([]);
+    const [toast, setToast] = useState(null);
+
+    const showToast = (message, type = "success") => setToast({ message, type });
+
+    const refreshData = useCallback(async () => {
+        try {
+            const [t, p, m, s] = await Promise.all([
+                api("/api/tvs"),
+                api("/api/playlists"),
+                api("/api/media"),
+                api("/api/schedules"),
+            ]);
+            setTvs(t);
+            setPlaylists(p);
+            setMedia(m);
+            setSchedules(s);
+        } catch (e) {
+            console.error(e);
+        }
+    }, []);
+
+    useEffect(() => {
+        refreshData();
+        const interval = setInterval(refreshData, 10000);
+        return () => clearInterval(interval);
+    }, [refreshData]);
+
+    const onlineTvs = tvs.filter(t => t.online).length;
+
+    const pages = {
+        dashboard: <DashboardPage tvs={tvs} playlists={playlists} media={media} schedules={schedules} onlineTvs={onlineTvs} />,
+        tvs: <TVsPage tvs={tvs} playlists={playlists} refresh={refreshData} showToast={showToast} />,
+        playlists: <PlaylistsPage playlists={playlists} media={media} refresh={refreshData} showToast={showToast} />,
+        media: <MediaPage media={media} refresh={refreshData} showToast={showToast} />,
+        schedules: <SchedulesPage tvs={tvs} playlists={playlists} schedules={schedules} refresh={refreshData} showToast={showToast} />,
+    };
+
+    const navItems = [
+        { id: "dashboard", icon: "📊", label: "Dashboard" },
+        { id: "tvs", icon: "📺", label: "TV Displays" },
+        { id: "playlists", icon: "🎬", label: "Playlists" },
+        { id: "media", icon: "📁", label: "Media Library" },
+        { id: "schedules", icon: "📅", label: "Schedules" },
+    ];
+
+    return (
+        <>
+            <div className="sidebar">
+                <div className="sidebar-logo">
+                    <h1><span>Infinite</span> Minds</h1>
+                    <p>Digital Signage Control</p>
+                </div>
+                {navItems.map(item => (
+                    <div key={item.id} className={`nav-item ${page === item.id ? "active" : ""}`} onClick={() => setPage(item.id)}>
+                        <span className="nav-icon">{item.icon}</span>
+                        {item.label}
+                    </div>
+                ))}
+                <div className="sidebar-footer">
+                    <div className="tv-count">
+                        <strong>{onlineTvs}</strong> / {tvs.length} TVs online
+                    </div>
+                </div>
+            </div>
+            <div className="main">
+                <div className="topbar">
+                    <h2>{navItems.find(n => n.id === page)?.label}</h2>
+                </div>
+                <div className="content">
+                    {pages[page]}
+                </div>
+            </div>
+            {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+        </>
+    );
+}
+
+// ============================================
+// DASHBOARD PAGE
+// ============================================
+function DashboardPage({ tvs, playlists, media, schedules, onlineTvs }) {
+    return (
+        <>
+            <div className="grid-4" style={{ marginBottom: 24 }}>
+                <div className="stat-card">
+                    <div className="stat-value" style={{ color: "var(--accent)" }}>{tvs.length}</div>
+                    <div className="stat-label">Total TVs</div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-value" style={{ color: "var(--green)" }}>{onlineTvs}</div>
+                    <div className="stat-label">Online Now</div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-value" style={{ color: "var(--purple)" }}>{playlists.length}</div>
+                    <div className="stat-label">Playlists</div>
+                </div>
+                <div className="stat-card">
+                    <div className="stat-value" style={{ color: "var(--orange)" }}>{media.length}</div>
+                    <div className="stat-label">Media Files</div>
+                </div>
+            </div>
+            <div className="grid-2">
+                <div className="card">
+                    <div className="card-title">📺 TV Status</div>
+                    {tvs.length === 0 ? (
+                        <div className="empty-state"><div className="icon">📺</div>No TVs registered yet</div>
+                    ) : tvs.map(tv => (
+                        <div key={tv.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: "1px solid var(--border)" }}>
+                            <span className={`tv-status ${tv.online ? "online" : "offline"}`}></span>
+                            <span style={{ flex: 1, fontSize: 13 }}>{tv.name}</span>
+                            <span style={{ fontSize: 11, color: "var(--text-dim)" }}>{tv.online ? "Online" : "Offline"}</span>
+                        </div>
+                    ))}
+                </div>
+                <div className="card">
+                    <div className="card-title">🎬 Recent Playlists</div>
+                    {playlists.length === 0 ? (
+                        <div className="empty-state"><div className="icon">🎬</div>No playlists yet</div>
+                    ) : playlists.slice(0, 5).map(p => (
+                        <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: "1px solid var(--border)" }}>
+                            <span style={{ flex: 1, fontSize: 13 }}>{p.name}</span>
+                            <span style={{ fontSize: 11, color: "var(--text-dim)" }}>{p.items?.length || 0} items</span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </>
+    );
+}
+
+// ============================================
+// TVS PAGE
+// ============================================
+function TVsPage({ tvs, playlists, refresh, showToast }) {
+    const [showAdd, setShowAdd] = useState(false);
+    const [editTv, setEditTv] = useState(null);
+    const [newName, setNewName] = useState("");
+
+    const addTV = async () => {
+        if (!newName.trim()) return;
+        await api("/api/tv/register", {
+            method: "POST",
+            body: JSON.stringify({ deviceId: "manual_" + Date.now(), deviceName: newName }),
+        });
+        setNewName("");
+        setShowAdd(false);
+        showToast("TV added!");
+        refresh();
+    };
+
+    const updateTV = async (id, data) => {
+        await api(`/api/tv/${id}`, { method: "PUT", body: JSON.stringify(data) });
+        showToast("TV updated!");
+        setEditTv(null);
+        refresh();
+    };
+
+    const deleteTV = async (id) => {
+        if (!confirm("Delete this TV?")) return;
+        await api(`/api/tv/${id}`, { method: "DELETE" });
+        showToast("TV deleted!");
+        refresh();
+    };
+
+    return (
+        <>
+            <div style={{ marginBottom: 20, display: "flex", justifyContent: "space-between" }}>
+                <div style={{ fontSize: 13, color: "var(--text-dim)" }}>{tvs.length} displays registered</div>
+                <button className="btn btn-primary" onClick={() => setShowAdd(true)}>+ Add TV</button>
+            </div>
+            <div className="grid-3">
+                {tvs.map(tv => (
+                    <div key={tv.id} className="tv-card">
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <span className={`tv-status ${tv.online ? "online" : "offline"}`}></span>
+                            <div style={{ display: "flex", gap: 4 }}>
+                                <button className="btn btn-sm btn-ghost" onClick={() => setEditTv(tv)}>✏️</button>
+                                <button className="btn btn-sm btn-danger" onClick={() => deleteTV(tv.id)}>🗑</button>
+                            </div>
+                        </div>
+                        <div className="tv-name">{tv.name}</div>
+                        <div className="tv-meta">ID: {tv.deviceId?.slice(0, 12)}...</div>
+                        <div className="tv-playlist-badge" style={{
+                            background: tv.playlistId ? "var(--accent-glow)" : "var(--bg-hover)",
+                            color: tv.playlistId ? "var(--accent)" : "var(--text-dim)"
+                        }}>
+                            {tv.playlistId ? playlists.find(p => p.id === tv.playlistId)?.name || "Unknown" : "No playlist"}
+                        </div>
+                    </div>
+                ))}
+            </div>
+            {tvs.length === 0 && <div className="empty-state"><div className="icon">📺</div>No TVs yet. Add your first TV or install the APK on a TV to auto-register.</div>}
+
+            {showAdd && (
+                <Modal onClose={() => setShowAdd(false)}>
+                    <h3>Add New TV</h3>
+                    <div className="form-group">
+                        <label className="form-label">TV Name</label>
+                        <input className="form-input" placeholder="e.g. Reception TV" value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => e.key === "Enter" && addTV()} />
+                    </div>
+                    <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                        <button className="btn btn-ghost" onClick={() => setShowAdd(false)}>Cancel</button>
+                        <button className="btn btn-primary" onClick={addTV}>Add TV</button>
+                    </div>
+                </Modal>
+            )}
+
+            {editTv && (
+                <Modal onClose={() => setEditTv(null)}>
+                    <h3>Edit TV - {editTv.name}</h3>
+                    <div className="form-group">
+                        <label className="form-label">Name</label>
+                        <input className="form-input" defaultValue={editTv.name} id="editTvName" />
+                    </div>
+                    <div className="form-group">
+                        <label className="form-label">Assign Playlist</label>
+                        <select className="form-select" defaultValue={editTv.playlistId || ""} id="editTvPlaylist">
+                            <option value="">No playlist</option>
+                            {playlists.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                        </select>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                        <button className="btn btn-ghost" onClick={() => setEditTv(null)}>Cancel</button>
+                        <button className="btn btn-primary" onClick={() => {
+                            updateTV(editTv.id, {
+                                name: document.getElementById("editTvName").value,
+                                playlistId: document.getElementById("editTvPlaylist").value || null,
+                            });
+                        }}>Save</button>
+                    </div>
+                </Modal>
+            )}
+        </>
+    );
+}
+
+// ============================================
+// PLAYLISTS PAGE
+// ============================================
+function PlaylistsPage({ playlists, media, refresh, showToast }) {
+    const [showCreate, setShowCreate] = useState(false);
+    const [editPlaylist, setEditPlaylist] = useState(null);
+    const [newName, setNewName] = useState("");
+    const [showMediaPicker, setShowMediaPicker] = useState(false);
+
+    const createPlaylist = async () => {
+        if (!newName.trim()) return;
+        await api("/api/playlist", { method: "POST", body: JSON.stringify({ name: newName }) });
+        setNewName("");
+        setShowCreate(false);
+        showToast("Playlist created!");
+        refresh();
+    };
+
+    const deletePlaylist = async (id) => {
+        if (!confirm("Delete this playlist?")) return;
+        await api(`/api/playlist/${id}`, { method: "DELETE" });
+        showToast("Playlist deleted!");
+        if (editPlaylist?.id === id) setEditPlaylist(null);
+        refresh();
+    };
+
+    const addMediaToPlaylist = async (mediaItem) => {
+        if (!editPlaylist) return;
+        const updated = [...(editPlaylist.items || []), {
+            mediaId: mediaItem.id,
+            name: mediaItem.name,
+            path: mediaItem.path,
+            type: mediaItem.type,
+        }];
+        await api(`/api/playlist/${editPlaylist.id}`, {
+            method: "PUT",
+            body: JSON.stringify({ items: updated }),
+        });
+        setEditPlaylist({ ...editPlaylist, items: updated });
+        showToast("Added to playlist!");
+        refresh();
+    };
+
+    const removeFromPlaylist = async (index) => {
+        const updated = [...editPlaylist.items];
+        updated.splice(index, 1);
+        await api(`/api/playlist/${editPlaylist.id}`, {
+            method: "PUT",
+            body: JSON.stringify({ items: updated }),
+        });
+        setEditPlaylist({ ...editPlaylist, items: updated });
+        refresh();
+    };
+
+    const moveItem = async (index, dir) => {
+        const items = [...editPlaylist.items];
+        const newIdx = index + dir;
+        if (newIdx < 0 || newIdx >= items.length) return;
+        [items[index], items[newIdx]] = [items[newIdx], items[index]];
+        await api(`/api/playlist/${editPlaylist.id}`, {
+            method: "PUT",
+            body: JSON.stringify({ items }),
+        });
+        setEditPlaylist({ ...editPlaylist, items });
+        refresh();
+    };
+
+    const updateDuration = async (duration) => {
+        await api(`/api/playlist/${editPlaylist.id}`, {
+            method: "PUT",
+            body: JSON.stringify({ slideDuration: parseInt(duration) }),
+        });
+        setEditPlaylist({ ...editPlaylist, slideDuration: parseInt(duration) });
+        refresh();
+    };
+
+    return (
+        <div className="grid-2">
+            <div>
+                <div style={{ marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>All Playlists</div>
+                    <button className="btn btn-primary btn-sm" onClick={() => setShowCreate(true)}>+ New Playlist</button>
+                </div>
+                {playlists.map(p => (
+                    <div key={p.id} className="card" style={{ cursor: "pointer", padding: 14, marginBottom: 10, border: editPlaylist?.id === p.id ? "1px solid var(--accent)" : undefined }}
+                        onClick={() => setEditPlaylist(p)}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <div>
+                                <div style={{ fontSize: 14, fontWeight: 600 }}>{p.name}</div>
+                                <div style={{ fontSize: 12, color: "var(--text-dim)", marginTop: 2 }}>
+                                    {p.items?.length || 0} items • {p.slideDuration || 10}s per slide
+                                </div>
+                            </div>
+                            <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); deletePlaylist(p.id); }}>🗑</button>
+                        </div>
+                    </div>
+                ))}
+                {playlists.length === 0 && <div className="empty-state"><div className="icon">🎬</div>Create your first playlist</div>}
+            </div>
+
+            <div>
+                {editPlaylist ? (
+                    <div className="card">
+                        <div className="card-header">
+                            <div className="card-title">✏️ {editPlaylist.name}</div>
+                            <button className="btn btn-primary btn-sm" onClick={() => setShowMediaPicker(true)}>+ Add Media</button>
+                        </div>
+                        <div className="form-group">
+                            <label className="form-label">Slide Duration (seconds)</label>
+                            <input className="form-input" type="number" min="3" max="120" value={editPlaylist.slideDuration || 10} onChange={e => updateDuration(e.target.value)} style={{ width: 100 }} />
+                        </div>
+                        <div style={{ marginTop: 12 }}>
+                            {(editPlaylist.items || []).map((item, i) => (
+                                <div key={i} className="playlist-item">
+                                    <span className="order">{i + 1}</span>
+                                    <span className={`media-type type-${item.type}`}>{item.type?.toUpperCase()}</span>
+                                    <span className="name">{item.name}</span>
+                                    <div className="move-btns">
+                                        <button className="move-btn" onClick={() => moveItem(i, -1)}>▲</button>
+                                        <button className="move-btn" onClick={() => moveItem(i, 1)}>▼</button>
+                                    </div>
+                                    <span className="remove" onClick={() => removeFromPlaylist(i)}>✕</span>
+                                </div>
+                            ))}
+                            {(!editPlaylist.items || editPlaylist.items.length === 0) &&
+                                <div className="empty-state" style={{ padding: 20 }}>No media added yet</div>}
+                        </div>
+                    </div>
+                ) : (
+                    <div className="card">
+                        <div className="empty-state"><div className="icon">👈</div>Select a playlist to edit</div>
+                    </div>
+                )}
+            </div>
+
+            {showCreate && (
+                <Modal onClose={() => setShowCreate(false)}>
+                    <h3>Create Playlist</h3>
+                    <div className="form-group">
+                        <label className="form-label">Playlist Name</label>
+                        <input className="form-input" placeholder="e.g. Morning Slides" value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => e.key === "Enter" && createPlaylist()} />
+                    </div>
+                    <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                        <button className="btn btn-ghost" onClick={() => setShowCreate(false)}>Cancel</button>
+                        <button className="btn btn-primary" onClick={createPlaylist}>Create</button>
+                    </div>
+                </Modal>
+            )}
+
+            {showMediaPicker && (
+                <Modal onClose={() => setShowMediaPicker(false)}>
+                    <h3>Add Media to Playlist</h3>
+                    <div className="grid-3" style={{ maxHeight: 400, overflowY: "auto" }}>
+                        {media.map(m => (
+                            <div key={m.id} className="media-item" onClick={() => { addMediaToPlaylist(m); setShowMediaPicker(false); }}>
+                                {m.type === "image" ? (
+                                    <img className="media-thumb" src={`${API}/media/${m.path}`} />
+                                ) : (
+                                    <div className="media-thumb-placeholder">{m.type === "video" ? "🎬" : "🌐"}</div>
+                                )}
+                                <div className="media-info">
+                                    <div className="media-name">{m.name}</div>
+                                    <span className={`media-type type-${m.type}`}>{m.type}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    {media.length === 0 && <div className="empty-state">Upload media first</div>}
+                </Modal>
+            )}
+        </div>
+    );
+}
+
+// ============================================
+// MEDIA PAGE
+// ============================================
+function MediaPage({ media, refresh, showToast }) {
+    const fileRef = useRef();
+    const [dragging, setDragging] = useState(false);
+    const [uploading, setUploading] = useState(false);
+
+    const uploadFiles = async (files) => {
+        if (!files.length) return;
+        setUploading(true);
+        const formData = new FormData();
+        Array.from(files).forEach(f => formData.append("files", f));
+        try {
+            await fetch(API + "/api/upload", { method: "POST", body: formData });
+            showToast(`${files.length} file(s) uploaded!`);
+            refresh();
+        } catch (e) {
+            showToast("Upload failed!", "error");
+        }
+        setUploading(false);
+    };
+
+    const deleteMedia = async (id) => {
+        if (!confirm("Delete this file?")) return;
+        await api(`/api/media/${id}`, { method: "DELETE" });
+        showToast("File deleted!");
+        refresh();
+    };
+
+    return (
+        <>
+            <div className={`upload-zone ${dragging ? "active" : ""}`}
+                onClick={() => fileRef.current?.click()}
+                onDragOver={e => { e.preventDefault(); setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={e => { e.preventDefault(); setDragging(false); uploadFiles(e.dataTransfer.files); }}>
+                <input ref={fileRef} type="file" multiple accept="image/*,video/*,.html,.htm" onChange={e => uploadFiles(e.target.files)} />
+                <div className="upload-icon">{uploading ? "⏳" : "📤"}</div>
+                <div className="upload-text">{uploading ? "Uploading..." : "Click or drag files here"}</div>
+                <div className="upload-sub">Images (JPG, PNG) • Videos (MP4) • HTML files</div>
+            </div>
+
+            <div style={{ margin: "20px 0 12px", fontSize: 13, color: "var(--text-dim)" }}>{media.length} files</div>
+
+            <div className="grid-4">
+                {media.map(m => (
+                    <div key={m.id} className="media-item" style={{ position: "relative" }}>
+                        {m.type === "image" ? (
+                            <img className="media-thumb" src={`${API}/media/${m.path}`} />
+                        ) : (
+                            <div className="media-thumb-placeholder">{m.type === "video" ? "🎬" : "🌐"}</div>
+                        )}
+                        <div className="media-info" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <div>
+                                <div className="media-name">{m.name}</div>
+                                <span className={`media-type type-${m.type}`}>{m.type}</span>
+                            </div>
+                            <span style={{ cursor: "pointer", fontSize: 14, color: "var(--text-faint)" }} onClick={() => deleteMedia(m.id)}>🗑</span>
+                        </div>
+                    </div>
+                ))}
+            </div>
+            {media.length === 0 && <div className="empty-state" style={{ marginTop: 20 }}><div className="icon">📁</div>Upload your first media file</div>}
+        </>
+    );
+}
+
+// ============================================
+// SCHEDULES PAGE
+// ============================================
+function SchedulesPage({ tvs, playlists, schedules, refresh, showToast }) {
+    const [showAdd, setShowAdd] = useState(false);
+    const dayNames = ["S", "M", "T", "W", "T", "F", "S"];
+
+    const addSchedule = async (data) => {
+        await api("/api/schedule", { method: "POST", body: JSON.stringify(data) });
+        showToast("Schedule created!");
+        setShowAdd(false);
+        refresh();
+    };
+
+    const toggleSchedule = async (id, enabled) => {
+        await api(`/api/schedule/${id}`, { method: "PUT", body: JSON.stringify({ enabled }) });
+        refresh();
+    };
+
+    const deleteSchedule = async (id) => {
+        await api(`/api/schedule/${id}`, { method: "DELETE" });
+        showToast("Schedule deleted!");
+        refresh();
+    };
+
+    return (
+        <>
+            <div style={{ marginBottom: 20, display: "flex", justifyContent: "space-between" }}>
+                <div style={{ fontSize: 13, color: "var(--text-dim)" }}>{schedules.length} schedules</div>
+                <button className="btn btn-primary" onClick={() => setShowAdd(true)}>+ Add Schedule</button>
+            </div>
+
+            {schedules.map(s => {
+                const tv = tvs.find(t => t.id === s.tvId);
+                const pl = playlists.find(p => p.id === s.playlistId);
+                return (
+                    <div key={s.id} className="schedule-row">
+                        <div className={`toggle ${s.enabled ? "on" : ""}`} onClick={() => toggleSchedule(s.id, !s.enabled)}></div>
+                        <div style={{ flex: 1 }}>
+                            <div style={{ fontSize: 13, fontWeight: 500 }}>{tv?.name || "Unknown TV"} → {pl?.name || "Unknown Playlist"}</div>
+                            <div style={{ fontSize: 11, color: "var(--text-dim)", marginTop: 2 }}>
+                                {s.startTime} - {s.endTime} •
+                                {s.days?.map(d => dayNames[d]).join(", ")}
+                            </div>
+                        </div>
+                        <button className="btn btn-sm btn-danger" onClick={() => deleteSchedule(s.id)}>🗑</button>
+                    </div>
+                );
+            })}
+
+            {schedules.length === 0 && <div className="empty-state"><div className="icon">📅</div>No schedules yet. Schedules let you auto-switch playlists at specific times.</div>}
+
+            {showAdd && <ScheduleModal tvs={tvs} playlists={playlists} onSave={addSchedule} onClose={() => setShowAdd(false)} />}
+        </>
+    );
+}
+
+function ScheduleModal({ tvs, playlists, onSave, onClose }) {
+    const [tvId, setTvId] = useState("");
+    const [playlistId, setPlaylistId] = useState("");
+    const [startTime, setStartTime] = useState("08:00");
+    const [endTime, setEndTime] = useState("18:00");
+    const [days, setDays] = useState([1, 2, 3, 4, 5]);
+    const dayNames = ["S", "M", "T", "W", "T", "F", "S"];
+
+    const toggleDay = (d) => {
+        setDays(prev => prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]);
+    };
+
+    return (
+        <Modal onClose={onClose}>
+            <h3>New Schedule</h3>
+            <div className="form-group">
+                <label className="form-label">TV</label>
+                <select className="form-select" value={tvId} onChange={e => setTvId(e.target.value)}>
+                    <option value="">Select TV</option>
+                    {tvs.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </select>
+            </div>
+            <div className="form-group">
+                <label className="form-label">Playlist</label>
+                <select className="form-select" value={playlistId} onChange={e => setPlaylistId(e.target.value)}>
+                    <option value="">Select Playlist</option>
+                    {playlists.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+            </div>
+            <div style={{ display: "flex", gap: 12 }}>
+                <div className="form-group" style={{ flex: 1 }}>
+                    <label className="form-label">Start Time</label>
+                    <input className="form-input" type="time" value={startTime} onChange={e => setStartTime(e.target.value)} />
+                </div>
+                <div className="form-group" style={{ flex: 1 }}>
+                    <label className="form-label">End Time</label>
+                    <input className="form-input" type="time" value={endTime} onChange={e => setEndTime(e.target.value)} />
+                </div>
+            </div>
+            <div className="form-group">
+                <label className="form-label">Days</label>
+                <div style={{ display: "flex", gap: 6 }}>
+                    {dayNames.map((name, i) => (
+                        <button key={i} className={`day-btn ${days.includes(i) ? "active" : ""}`} onClick={() => toggleDay(i)}>{name}</button>
+                    ))}
+                </div>
+            </div>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 8 }}>
+                <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+                <button className="btn btn-primary" onClick={() => { if (tvId && playlistId) onSave({ tvId, playlistId, startTime, endTime, days }); }}>Create Schedule</button>
+            </div>
+        </Modal>
+    );
+}
+
+// ============================================
+// RENDER
+// ============================================
+ReactDOM.render(<App />, document.getElementById("root"));
+</script>
+</body>
+</html>

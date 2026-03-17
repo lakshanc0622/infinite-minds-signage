@@ -1,0 +1,29 @@
+[
+  {
+    "id": "9cb80b344f5b55bb",
+    "deviceId": "manual_1773764800926",
+    "name": "tv1",
+    "playlistId": "695408e71d329fd0",
+    "online": false,
+    "lastSeen": "2026-03-17T16:26:40.927Z",
+    "createdAt": "2026-03-17T16:26:40.927Z"
+  },
+  {
+    "id": "db84276e381d6861",
+    "deviceId": "0d549b5839194636",
+    "name": "TV_0d549b",
+    "playlistId": "695408e71d329fd0",
+    "online": false,
+    "lastSeen": "2026-03-17T16:38:25.286Z",
+    "createdAt": "2026-03-17T16:27:54.865Z"
+  },
+  {
+    "id": "df0b7cc530e3dda9",
+    "deviceId": "1c63c0aab0b091f6",
+    "name": "TV_1c63c0",
+    "playlistId": "695408e71d329fd0",
+    "online": true,
+    "lastSeen": "2026-03-17T16:43:36.593Z",
+    "createdAt": "2026-03-17T16:33:40.749Z"
+  }
+]

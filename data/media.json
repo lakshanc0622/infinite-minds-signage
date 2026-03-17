@@ -1,0 +1,92 @@
+[
+  {
+    "id": "f7bc1767c2824b12",
+    "name": "slide-01.jpg",
+    "filename": "1773762333285_slide-01.jpg",
+    "path": "images/1773762333285_slide-01.jpg",
+    "type": "image",
+    "size": 196492,
+    "uploadedAt": "2026-03-17T15:45:33.343Z"
+  },
+  {
+    "id": "d706f01ea68ab041",
+    "name": "slide-02.jpg",
+    "filename": "1773762333288_slide-02.jpg",
+    "path": "images/1773762333288_slide-02.jpg",
+    "type": "image",
+    "size": 300778,
+    "uploadedAt": "2026-03-17T15:45:33.343Z"
+  },
+  {
+    "id": "1b1cffed66d8426e",
+    "name": "slide-03.jpg",
+    "filename": "1773762333290_slide-03.jpg",
+    "path": "images/1773762333290_slide-03.jpg",
+    "type": "image",
+    "size": 214288,
+    "uploadedAt": "2026-03-17T15:45:33.343Z"
+  },
+  {
+    "id": "a43c2c01ebb34680",
+    "name": "slide-04.jpg",
+    "filename": "1773762333291_slide-04.jpg",
+    "path": "images/1773762333291_slide-04.jpg",
+    "type": "image",
+    "size": 223814,
+    "uploadedAt": "2026-03-17T15:45:33.343Z"
+  },
+  {
+    "id": "2ab90b5177b8da98",
+    "name": "slide-05.jpg",
+    "filename": "1773762333292_slide-05.jpg",
+    "path": "images/1773762333292_slide-05.jpg",
+    "type": "image",
+    "size": 272541,
+    "uploadedAt": "2026-03-17T15:45:33.343Z"
+  },
+  {
+    "id": "85e165e336c0e133",
+    "name": "slide-06.jpg",
+    "filename": "1773762333294_slide-06.jpg",
+    "path": "images/1773762333294_slide-06.jpg",
+    "type": "image",
+    "size": 261765,
+    "uploadedAt": "2026-03-17T15:45:33.343Z"
+  },
+  {
+    "id": "4265f40cab25a9e8",
+    "name": "slide-07.jpg",
+    "filename": "1773762333304_slide-07.jpg",
+    "path": "images/1773762333304_slide-07.jpg",
+    "type": "image",
+    "size": 268975,
+    "uploadedAt": "2026-03-17T15:45:33.343Z"
+  },
+  {
+    "id": "830da7370a72b6ba",
+    "name": "slide-08.jpg",
+    "filename": "1773762333310_slide-08.jpg",
+    "path": "images/1773762333310_slide-08.jpg",
+    "type": "image",
+    "size": 198178,
+    "uploadedAt": "2026-03-17T15:45:33.343Z"
+  },
+  {
+    "id": "7add9e853189f69f",
+    "name": "slide-09.jpg",
+    "filename": "1773762333325_slide-09.jpg",
+    "path": "images/1773762333325_slide-09.jpg",
+    "type": "image",
+    "size": 259034,
+    "uploadedAt": "2026-03-17T15:45:33.343Z"
+  },
+  {
+    "id": "315313d596f46b0f",
+    "name": "slide-10.jpg",
+    "filename": "1773762333326_slide-10.jpg",
+    "path": "images/1773762333326_slide-10.jpg",
+    "type": "image",
+    "size": 185667,
+    "uploadedAt": "2026-03-17T15:45:33.343Z"
+  }
+]

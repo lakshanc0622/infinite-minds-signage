@@ -1,0 +1,48 @@
+[
+  {
+    "id": "695408e71d329fd0",
+    "name": "tv 1",
+    "items": [
+      {
+        "mediaId": "f7bc1767c2824b12",
+        "name": "slide-01.jpg",
+        "path": "images/1773762333285_slide-01.jpg",
+        "type": "image"
+      },
+      {
+        "mediaId": "2ab90b5177b8da98",
+        "name": "slide-05.jpg",
+        "path": "images/1773762333292_slide-05.jpg",
+        "type": "image"
+      },
+      {
+        "mediaId": "d706f01ea68ab041",
+        "name": "slide-02.jpg",
+        "path": "images/1773762333288_slide-02.jpg",
+        "type": "image"
+      }
+    ],
+    "slideDuration": 8,
+    "createdAt": "2026-03-17T15:46:28.395Z"
+  },
+  {
+    "id": "f820960780fd5488",
+    "name": "2",
+    "items": [
+      {
+        "mediaId": "f7bc1767c2824b12",
+        "name": "slide-01.jpg",
+        "path": "images/1773762333285_slide-01.jpg",
+        "type": "image"
+      },
+      {
+        "mediaId": "1b1cffed66d8426e",
+        "name": "slide-03.jpg",
+        "path": "images/1773762333290_slide-03.jpg",
+        "type": "image"
+      }
+    ],
+    "slideDuration": 10,
+    "createdAt": "2026-03-17T16:28:51.926Z"
+  }
+]
